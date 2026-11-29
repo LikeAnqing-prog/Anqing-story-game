@@ -4,7 +4,7 @@
  let enabled=true,ctx=null,master=null,played=0,lastKind=null;
  try{enabled=localStorage.getItem(KEY)!=='off';}catch(_){}
  const buffers=new Map(),voices=new Set();
- const back=new Set(['back','modal-close','welcome-back','reveal-home','battle-exit']);
+ const back=new Set(['back','modal-back','modal-close','nursery-close','welcome-back','reveal-home','battle-exit']);
  const confirm=new Set(['breed-start','battle-start','battle-instant','learn-skill','import-confirm','reset','preview','blessing','track-look','team-lead','welcome-replace','growth-path','growth-train','study']);
  const reward=new Set(['wish-claim','welcome-done','growth-next','open-basket','craft-dew','growth-advance','patrol-claim','mentor','objective-claim']);
  function kind(action){return back.has(action)?'back':confirm.has(action)?'confirm':reward.has(action)?'reward':'tap';}
