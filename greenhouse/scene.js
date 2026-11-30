@@ -136,6 +136,7 @@ const levelButtons = levels.map((entry, index) => {
   detail.className = "level-record";
   button.append(rank, number, label, detail);
   button.addEventListener("click", () => {
+    if (button.disabled) return;
     journal.close();
     if (current !== index || result !== "playing") loadLevel(index);
     focusWorld();
@@ -156,17 +157,27 @@ function starsBadge(count) {
     : '<span class="star-mark" aria-hidden="true">☆</span>').join("");
   return `<span class="stars" role="img" aria-label="${count} 星">${stars}</span>`;
 }
+function lastUnlockedIndex() {
+  const firstUncleared = scores.indexOf(null);
+  return firstUncleared === -1 ? levels.length - 1 : firstUncleared;
+}
 function progress() {
   let total = 0;
   let cleared = 0;
+  const unlocked = lastUnlockedIndex();
   for (const [index, { button, rank, detail }] of levelButtons.entries()) {
     const score = starsFor(levels[index], scores[index]);
     total += score;
     cleared += Number(score > 0);
-    rank.innerHTML = starsBadge(score);
-    detail.textContent = score ? `已通关 · 最佳 ${scores[index]} 步` : "待挑战";
-    button.setAttribute("aria-label", `${levels[index].name}，第 ${index + 1} 关，${score} 星，${detail.textContent}`);
-    button.classList.toggle("completed", score > 0);
+    const locked = index > unlocked;
+    const record = score ? `已通关 · 最佳 ${scores[index]} 步` : "待挑战";
+    button.disabled = locked;
+    rank.innerHTML = locked ? '<span class="level-lock" aria-hidden="true">🔒</span>' : starsBadge(score);
+    detail.textContent = locked ? `通关第 ${index} 关解锁` : record;
+    if (locked && scores[index - 1]) detail.textContent = "先补完前面的关卡";
+    const state = locked ? `未解锁，${detail.textContent}${score ? `，已有 ${score} 星记录` : ""}` : `${score} 星，${record}`;
+    button.setAttribute("aria-label", `${levels[index].name}，第 ${index + 1} 关，${state}`);
+    button.classList.toggle("completed", !locked && score > 0);
     if (index === current) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   }
@@ -193,6 +204,7 @@ function focusWorld() {
 }
 
 function loadLevel(index) {
+  if (!Number.isInteger(index) || index < 0 || index > lastUnlockedIndex()) return;
   current = index;
   level = levels[index];
   positions = level.start.slice();
@@ -540,6 +552,7 @@ function finish(won) {
   playSound(won ? "win" : "fail");
 }
 function advance() {
+  if (result === "playing") return;
   if (result === "failed") loadLevel(current);
   else if (current < levels.length - 1) loadLevel(current + 1);
   else {
@@ -666,4 +679,4 @@ document.addEventListener("keydown", event => {
 });
 byId("brandArt").append(sprite("daisy", true));
 audioButton();
-loadLevel(scores[0] ? 1 : 0);
+loadLevel(lastUnlockedIndex());

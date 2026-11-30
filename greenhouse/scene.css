@@ -310,8 +310,17 @@ h2 { font: 800 clamp(20px, 2.4vw, 26px)/1.22 var(--serif); letter-spacing: .045e
   box-shadow: inset 0 0 0 2px #fff7d9b8, 0 3px 0 var(--card-shadow);
   font-size: 13px; text-align: center; transition: transform .18s ease, filter .18s ease;
 }
-.level:hover { transform: translateY(-2px); filter: brightness(1.055); }
-.level:active { transform: translateY(2px); }
+.level:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.055); }
+.level:active:not(:disabled) { transform: translateY(2px); }
+.level:disabled {
+  --card-edge: #b9aa89;
+  --card-top: #e5dbc5;
+  --card-bottom: #eee6d5;
+  --card-shadow: #b7a687;
+  color: #69604d;
+  opacity: 1;
+}
+.level-lock { font-size: clamp(16px, 2.6vw, 24px); filter: saturate(.55); line-height: 1; }
 .level.completed {
   --card-edge: #889862;
   --card-top: #a1ba79;
